@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Locked out of London.</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  
+<style>
+
+/* =========================
+   BASE RESET
+   ========================= */
+* {
+  box-sizing: border-box;
+}
+
+/* =========================
+   PAGE BASE
+   ========================= */
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background-color: #E6DED3;   /* dark cream / ivory */
+  color: #3F352E;              /* base body text (warm brown) */
+  line-height: 1.7;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px;
+}
+
+/* =========================
+   HEADLINES
+   ========================= */
+h1, h2 {
+  font-family: 'Playfair Display', serif;
+  color: #3B2F2A;              /* olive */
+  text-decoration: none;
+}
+
+h1 {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+
+h2 {
+  margin-top: 60px;
+  font-size: 34px;
+}
+
+/* =========================
+   SUBHEADINGS (ONLY THESE UNDERLINED)
+   ========================= */
+h3 {
+  font-family: 'Playfair Display', serif;
+  color: #B65C3A;              /* terracotta */
+  text-decoration: underline;
+  margin-top: 40px;
+  font-size: 22px;
+}
+
+/* =========================
+   BODY TEXT (FORCES CONSISTENCY)
+   ========================= */
+p,
+li,
+span,
+strong,
+em {
+  color: #3F352E;
+}
+
+/* =========================
+   LINKS (NO UNDERLINE)
+   ========================= */
+a {
+  color: #9C452E;              /* darker terracotta */
+  text-decoration: none;
+  font-weight: 600;
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+/* =========================
+   MAP
+   ========================= */
+#map {
+  height: 450px;
+  margin-bottom: 20px;
+}
+
+/* =========================
+   MAP LEGEND
+   ========================= */
+.legend {
+  background: #ffffff;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #222222;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* =========================
+   CHART CREDIT
+   ========================= */
+.chart-credit {
+  font-size: 0.85em;
+  color: #6A6258;
+}
+/* SUBTITLE / STANDFIRST */
+.subtitle {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: #4A4036;       /* darker brown than body, softer than headings */
+  margin-top: -10px;
+  margin-bottom: 40px;
+  max-width: 700px;
+}
+
+
+/* =========================
+   PARALLAX — SECTION DIVIDER
+   ========================= */
+.parallax-lewisham {
+  background-image: url("https://smapse.com/storage/2020/03/goldsmith-universitet-7.jpg");
+  min-height: 420px;
+  background-attachment: fixed;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+
+  /* IMPORTANT FIXES */
+  display: block;
+  margin: 0;
+  border: none;
+}
+
+/* Prevent margin collapse around parallax */
+.parallax-lewisham + * {
+  margin-top: 40px;
+}
+
+
+
+
+</style>
+
+    
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+
+
+</head> 
+
+<body>
+
+<h1>Locked out of London</h1>
+<p class="subtitle">The housing squeeze facing students and young workers</p>
+
+
+
+
+<h2>South East London shrinking affordability</h2>
+
+<p>Once considered affordable and accesible, New Cross and Lewisham are becoming exclusion zones for young workers. South East London is not just getting more expensive; it is losing its role as an entry point to London life. 
+</p>
+
+<p>
+According to the <a href="https://www.standard.co.uk/homesandproperty/renting/london-rents-reach-new-record-as-tenants-pay-700-more-than-five-years-ago-b1240349.html" target="_blank"> Evening Standard</a>, London rents have risen by 35 per cent since the beginning of the pandemic, with tenants paying up to £700 more per month than they were five years ago. 
+</p>
+
+<p>
+Calls for rent caps intensified in the summer of 2025 after it was revealed that landlord are charging on avarge, £400 more per month than they were five years ago. 
+Based on analysis of current<a href="https://www.rightmove.co.uk/property-to-rent/find.html?searchLocation=South+East+London&useLocationIdentifier=true&locationIdentifier=REGION%5E92828&radius=0.0&minBedrooms=1&maxBedrooms=1&_includeLetAgreed=on&sortType=1&channel=RENT&transactionType=LETTING&displayLocationIdentifier=South-East-London.html" target="_blank"> Righmove </a>listings, the average rent in South East London for a one bedroom flat now range between £1,700 and £2,600 per month. According to the<a href="https://www.ons.gov.uk/peoplepopulationandcommunity/housing/bulletins/privaterentalmarketsummarystatisticsinengland/april2019tomarch2020#:~:text=For%20Inner%20London%2C%20the%20highest,and%20Harrogate%20(%C2%A3750)." target="_blank"> ONS private rental market statistics</a>, in 2020, rents were significantly lower, averaging between £1,200 and £1,600 per month. 
+</p>
+
+
+<h3>How rents have changed since 2020</h3>
+<canvas id="rentChart" width="400" height="200"></canvas>
+<p class="chart-credit"> Source: Office for National Statistics. Chart created using Chart.js.
+</p>
+
+
+<script>
+const ctx = document.getElementById('rentChart').getContext('2d');
+
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: ['2020', '2021–22', '2022–23', '2023–24', '2024–25'],
+    datasets: [
+      {
+        label: 'Lewisham (1-bedroom)',
+        data: [1118, 1150, 1250, 1340, 1435],
+        borderWidth: 3,
+        tension: 0.3,
+        pointRadius: 5,
+        pointHoverRadius: 7
+      },
+      {
+        label: 'Bromley (1-bedroom)',
+        data: [975, 1050, 1150, 1209, 1281],
+        borderWidth: 3,
+        tension: 0.3,
+        pointRadius: 5,
+        pointHoverRadius: 7
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: {
+      mode: 'nearest',
+      intersect: false
+    },
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: function(context) {
+            return context.dataset.label + ': £' + context.parsed.y.toLocaleString();
+          }
+        }
+      },
+      legend: {
+        position: 'bottom'
+      }
+    },
+    scales: {
+      y: {
+        title: {
+          display: true,
+          text: 'Monthly rent (£)'
+        },
+        ticks: {
+          callback: value => '£' + value
+        }
+      },
+      x: {
+        title: {
+          display: true,
+          text: 'Year'
+        }
+      }
+    }
+  }
+});
+</script>
+
+<p>
+As the map shows, this change is visible with the comparison of Bromley and Lewisham. While Bromley remains more expensive overall, the gap in one bedroom rents between Bromley and Lewisham has narrowed significantly since 2020, suggesting that inner South East London boroughs, traditionally seen as more affordable, are now experiencing comparable rental pressure.
+</p>
+
+<p>One key factor behind these increases is the dramatic rise in tenant demand. 
+According to <a href="https://welcomehome-uk.com/affitti-da-record-a-londra/" target="_blank">Welcome Home UK</a>, after the Covid-19 pandemic, many people have returned London, with demand in the rental market increasing by 81 per cent compared to 2019 levels. 
+At the same time, rental supply has failed to keep pace. For young workers, high rents, soaring energy bills and a critical lack of social housing have combined to make securing housing increasingly difficult. 
+</p>
+
+<p>So how did we get here? The reality is that this crisis is not only about rising rents. It is also about access and the growing number of people excluded from meaningful support. There is not enough housing that allows young people to stabilise their lives and remain in the city. 
+</p>
+
+<p>Research from the <a href="https://www.christophernevill.co.uk/news/rightmove-rents-reach-new-highs-as-rental-supply-growth-slows.html?" target="_blank">Christopher Nevill's estate agency</a> shows that renting now consumes 44 per cent of the average wage, up from 40 per cent five years ago. While the total number of homes available to rent is edging closer to pre pandemic levels, the number of newly listed retal properties has declined. 
+Official data shows that tenants in London now spend an average of 41.6 per cent of their income on rent, well above the commonly accepted affordability treshold of 30 per cent. 
+</p>
+
+
+
+<div class="parallax-lewisham"></div>
+Goldsmisth, University of London. Picture By Goldsmists Website.
+<h3>
+Lewisham in focus: from cultural hotspot to presure zone 
+</h3>
+
+<p>In 2022, Lewisham has been recognised by the Mayor of London as the capital's <a href="https://www.knightfrank.co.uk/research/article/2022/4/where-are-londons-most-affordable-cultural-hotspots?" target="_blank">Borough of Culture</a>, promoted as a social and cultural anchor for creatives and workers, seeking an alternative to central London living.</p>
+
+<p> Goldsmisths, University of London is a single-campus located in the centre of New Cross. Its main hall of residence, Loring Hall, provides approximately 390 room. 
+In 2018, weekly rents ranged from £142 to £171, equivalent to a monthly rent of £684.
+In 2022, weekly rent was approximately £210, equivalent to a monthly rent of £840. 
+</p>
+
+<p> As of 2024, a room at Loring Hall, the cheapest Goldsmisths-managed accomodation, costs between £221 to £227 per week, with a monthly rent of £908. 
+This statistics represesent an increase of more than 30 per cent in weekly costs over six years, significantly outpacing rises in student loans over the same period. 
+</p> 
+
+<h3>Student accommodation costs compared with private rent in Lewisham</h3>
+
+<canvas id="studentChart" width="600" height="300"></canvas>
+
+<p class="chart-credit">
+Source: Goldsmiths, University of London accommodation price lists (2018, 2022, 2024); Office for National Statistics (ONS).
+Monthly equivalents calculated using 4.33 weeks per month.
+</p>
+
+<script>
+const ctxStudent = document.getElementById('studentChart').getContext('2d');
+
+new Chart(ctxStudent, {
+  type: 'bar',
+  data: {
+    labels: [
+      'Goldsmiths halls (2018)',
+      'Goldsmiths halls (2022)',
+      'Goldsmiths halls (2024)',
+      'Lewisham private 1-bed (2024–25)'
+    ],
+    datasets: [{
+      label: 'Monthly cost (£)',
+      data: [677, 926, 970, 1435],
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: function(context) {
+            return '£' + context.parsed.y.toLocaleString() + ' per month';
+          }
+        }
+      },
+      legend: {
+        display: false
+      }
+    },
+    scales: {
+      y: {
+        title: {
+          display: true,
+          text: 'Monthly cost (£)'
+        },
+        ticks: {
+          callback: value => '£' + value
+        }
+      }
+    }
+  }
+});
+</script>
+
+<p>The comparison highlights how the cost of student accommodation in Lewisham has increased rapidly over the past six years, narrowing the gap between university-managed halls and the private rental market. While halls remain cheaper than a one-bedroom flat, rising weekly rents mean students are spending a growing proportion of their income on housing alone. 
+</p>
+
+<p>For many students, rising rents in Lewisham are becoming increasingly distressful to manage. After leaving halls, students are pushed further from campus or into shared, decadent housing.</p>
+
+<p>A former Goldsmisths student, Daisy Page, moved from Loring Hall into private rental market in South East London after her second year. 
+She states: "I assumed that leaving halls would make things cheaper, but the rents I was seeing were hundreds of pound more than I expected.</p>
+<p>"Everything close to campus was completely unaffordable, so I had to look further out, towards Beckenham. My commute got longer, and that added extra costs on top of rent</p>
+
+<p>As the map shows, areas within walking distance of Goldsmisths have become increasingly unaffordable, pushing student and young workers into far out neighbourhoods, facing longer commutes. </p>
+
+<h3>How far students are pushed from Goldsmiths as affordability declines</h3>
+
+<div id="map"></div>
+
+<p class="chart-credit">
+Source: Office for National Statistics (ONS); Goldsmiths accommodation data.
+</p>
+
+<script>
+  // Initialise map
+  const map = L.map('map').setView([51.4748, -0.0365], 11);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  // Goldsmiths – BLACK
+  L.circleMarker([51.4748, -0.0365], {
+    radius: 8,
+    color: '#000',
+    fillColor: '#000',
+    fillOpacity: 1
+  }).addTo(map)
+    .bindPopup('<strong>Goldsmiths, University of London</strong><br>Main campus');
+
+  // Location data
+  const places = [
+    // INNER / WALKABLE – RED
+    {
+      name: 'Lewisham',
+      coords: [51.4613, -0.0106],
+      rent: '£1,435',
+      color: '#d73027'
+    },
+    {
+      name: 'Peckham',
+      coords: [51.4740, -0.0690],
+      rent: '£1,500',
+      color: '#d73027'
+    },
+
+    // MID-DISTANCE – YELLOW
+    {
+      name: 'Greenwich',
+      coords: [51.4821, 0.0056],
+      rent: '£1,550',
+      color: '#fdae61'
+    },
+    {
+      name: 'Shadwell',
+      coords: [51.5113, -0.0566],
+      rent: '£1,600',
+      color: '#fdae61'
+    },
+
+    // OUTER SE – GREEN
+    {
+      name: 'Beckenham',
+      coords: [51.4086, -0.0253],
+      rent: '£1,300',
+      color: '#1a9850'
+    },
+    {
+      name: 'Bromley',
+      coords: [51.4060, 0.0130],
+      rent: '£1,281',
+      color: '#1a9850'
+    },
+    {
+      name: 'Hackney',
+      coords: [51.5450, -0.0550],
+      rent: '£1,700',
+      color: '#1a9850'
+    },
+    {
+      name: 'Tower Hamlets',
+      coords: [51.5203, -0.0293],
+      rent: '£1,650',
+      color: '#1a9850'
+    }
+  ];
+
+  // Add coloured markers
+  places.forEach(place => {
+    L.circleMarker(place.coords, {
+      radius: 6,
+      color: place.color,
+      fillColor: place.color,
+      fillOpacity: 0.9
+    }).addTo(map)
+      .bindPopup(
+        `<strong>${place.name}</strong><br>
+        One-bedroom rent:<br>
+        <strong>${place.rent} per month</strong>`
+      );
+  });
+
+  // LEGEND
+  const legend = L.control({ position: 'bottomright' });
+
+  legend.onAdd = function () {
+    const div = L.DomUtil.create('div', 'legend');
+    div.style.background = 'white';
+    div.style.padding = '10px';
+    div.style.fontSize = '13px';
+    div.innerHTML = `
+      <strong>One-bedroom rent zones</strong><br><br>
+      <span style="color:#000;">●</span> Goldsmiths University<br>
+      <span style="color:#d73027;">●</span> Inner / walkable (highest pressure)<br>
+      <span style="color:#fdae61;">●</span> Mid-distance SE London<br>
+      <span style="color:#1a9850;">●</span> Outer SE London (cheaper)<br><br>
+      <small>Source: ONS, Rightmove</small>
+    `;
+    return div;
+  };
+
+  legend.addTo(map);
+</script>
+
+<h3>The hidden costs behind London's rental crisi</h3>
+
+<p>Affordability in  London is often purely discussed in terms of rising rents. However, for young workers and recent graduates living in South East London, the price crisis extends beyond the monthly costs of housing. eEven in areas traditionally seen as more affordable, the combined costs of rents, transportation and household costs are making long-term stability in London a notion now difficult to tolerate.</p>
+<p>According to the <a href="https://www.standard.co.uk/homesandproperty/renting/london-rents-income-affordability-england-b1243421.html"target="_blank">London Evening Standard </a>, tenants in London now spend an average of 41.6 per cent of their income on rent, significantly above the commonly accepted affordability treshold of 30 per cent. While rents in boroughs such as Lewisham and Bromley remain lower than those in Central London, average wages have not increased at the same pace. For many young workers and students, housing costs alone consumes close to half of their monthly income, leaving little to no room for savings or unexpected expenses.</p>
+<p>The financial pressur intensifies by rising "hidden costs" associated with being pushed further drom the city centre. As rents increase in inner south East London, tenants are often forced to relocate to outer borough such as Bromley or Beckenham, resulting in longer and more expensive commutes. Transport costs, once a marginal expense, now represent a significant monthly burden. </p>
+<p>Furthermore, energy bills have intensified affordability concerns. Following the <a href="https://commonslibrary.parliament.uk/research-briefings/cbp-9714/"target="_blank">energy price spikes</a> after 2022, household utility costs dramatically rose, adding another layer of financial insecurity for renters.</p>
+<p>Beyond costs, the private rental market has become increasingly precarious. Short-term contracts, unkempt and neglected housing and tenancy insecurity have reduced tenants' ability to plan for their future. Affordability is no longer defined by rent but whether a stable life in the city can be sustained at all.</p>
+
+
+
+
+</body>
+</html>
+
+
+
